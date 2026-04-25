@@ -370,6 +370,7 @@ body {
     overflow: hidden;
 }
 
+.bookshelf,
 .books-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -437,13 +438,17 @@ body {
     gap: 6px;
 }
 
-.book-card-actions .btn-icon {
-    padding: 6px 4px;
-    font-size: 11px;
+.book-action-btn {
+    padding: 8px 4px !important;
+    font-size: 16px !important;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
     text-align: center;
+    min-width: auto;
+    aspect-ratio: 1;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
 }
 
 .annotation-toolbar {
@@ -2688,7 +2693,7 @@ body {
     transition: background 0.2s;
 }
 
-.annotation-bookmark::after {
+.annotation-bookmark.annotation-last::after {
     content: '🔖';
     position: absolute;
     right: 2px;

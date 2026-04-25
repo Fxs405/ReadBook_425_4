@@ -1234,12 +1234,12 @@ const App = {
                         </div>
                     </div>
                     <div class="book-card-actions">
-                        <button class="btn-icon" onclick="App.openBook('${book.id}')" title="打开">📖 打开</button>
-                        <button class="btn-icon" onclick="App.openReviewModal('${book.id}')" title="点评">⭐ 点评</button>
-                        <button class="btn-icon" onclick="App.showBookDetail('${book.id}')" title="详情">📊 详情</button>
-                        <button class="btn-icon" onclick="App.renameBook('${book.id}')" title="重命名">✏️ 重命名</button>
-                        <button class="btn-icon" onclick="App.moveBook('${book.id}')" title="移动">📁 移动</button>
-                        <button class="btn-icon" onclick="App.deleteBook('${book.id}')" title="删除">🗑️ 删除</button>
+                        <button class="btn-icon book-action-btn" onclick="App.openBook('${book.id}')" title="打开书籍">📖</button>
+                        <button class="btn-icon book-action-btn" onclick="App.openReviewModal('${book.id}')" title="添加点评">⭐</button>
+                        <button class="btn-icon book-action-btn" onclick="App.showBookDetail('${book.id}')" title="查看详情">📊</button>
+                        <button class="btn-icon book-action-btn" onclick="App.renameBook('${book.id}')" title="重命名">✏️</button>
+                        <button class="btn-icon book-action-btn" onclick="App.moveBook('${book.id}')" title="移动书籍">📁</button>
+                        <button class="btn-icon book-action-btn" onclick="App.deleteBook('${book.id}')" title="删除书籍">🗑️</button>
                     </div>
                 </div>
             `;
