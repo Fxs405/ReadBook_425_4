@@ -649,6 +649,81 @@
         </div>
     </div>
 
+    <div id="book-detail-modal" class="modal">
+        <div class="modal-content modal-content-large">
+            <div class="modal-header">
+                <h3 id="book-detail-title">书本详情</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="book-detail-content">
+                <div class="book-detail-section">
+                    <h4 class="book-detail-section-title">📖 基本信息</h4>
+                    <div class="book-detail-info-grid">
+                        <div class="book-detail-info-item">
+                            <span class="book-detail-info-label">书名：</span>
+                            <span id="book-detail-name" class="book-detail-info-value"></span>
+                        </div>
+                        <div class="book-detail-info-item">
+                            <span class="book-detail-info-label">作者：</span>
+                            <span id="book-detail-author" class="book-detail-info-value"></span>
+                        </div>
+                        <div class="book-detail-info-item">
+                            <span class="book-detail-info-label">文件类型：</span>
+                            <span id="book-detail-type" class="book-detail-info-value"></span>
+                        </div>
+                        <div class="book-detail-info-item">
+                            <span class="book-detail-info-label">添加时间：</span>
+                            <span id="book-detail-added" class="book-detail-info-value"></span>
+                        </div>
+                        <div class="book-detail-info-item">
+                            <span class="book-detail-info-label">最近打开：</span>
+                            <span id="book-detail-last-read" class="book-detail-info-value"></span>
+                        </div>
+                        <div class="book-detail-info-item">
+                            <span class="book-detail-info-label">阅读进度：</span>
+                            <span id="book-detail-progress" class="book-detail-info-value"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="book-detail-section">
+                    <h4 class="book-detail-section-title">📊 阅读统计</h4>
+                    <div class="book-detail-stats-grid">
+                        <div class="book-detail-stat-card">
+                            <span class="book-detail-stat-icon">⏱️</span>
+                            <span class="book-detail-stat-label">总阅读时长</span>
+                            <span id="book-detail-total-time" class="book-detail-stat-value"></span>
+                        </div>
+                        <div class="book-detail-stat-card">
+                            <span class="book-detail-stat-icon">📖</span>
+                            <span class="book-detail-stat-label">阅读次数</span>
+                            <span id="book-detail-read-count" class="book-detail-stat-value"></span>
+                        </div>
+                        <div class="book-detail-stat-card">
+                            <span class="book-detail-stat-icon">💭</span>
+                            <span class="book-detail-stat-label">想法数量</span>
+                            <span id="book-detail-thought-count" class="book-detail-stat-value"></span>
+                        </div>
+                        <div class="book-detail-stat-card">
+                            <span class="book-detail-stat-icon">🔖</span>
+                            <span class="book-detail-stat-label">书签数量</span>
+                            <span id="book-detail-bookmark-count" class="book-detail-stat-value"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="book-detail-section">
+                    <h4 class="book-detail-section-title">📋 阅读记录详情</h4>
+                    <div id="book-detail-sessions" class="book-detail-sessions">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-close-book-detail" class="btn-primary">关闭</button>
+            </div>
+        </div>
+    </div>
+
     <input type="file" id="file-input" accept=".txt,.epub" style="display: none;">
 
     <script src="js/storage.js"></script>
