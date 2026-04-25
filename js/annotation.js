@@ -164,22 +164,32 @@ const AnnotationManager = {
                 const reader = ReaderManager.getReader(this.selectedReaderId);
                 if (reader && reader.currentBook) {
                     const bookId = reader.currentBook.id;
+                    const groupId = `group_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
                     
-                    annotatedElements.forEach(element => {
+                    annotatedElements.forEach((element, index) => {
                         const annotationId = `ann_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
                         element.dataset.annotationId = annotationId;
                         element.dataset.bookId = bookId;
                         element.dataset.type = type;
+                        element.dataset.groupId = groupId;
                         if (color) {
                             element.dataset.color = newColor;
                         }
                         
+                        if (index === annotatedElements.length - 1) {
+                            element.classList.add('annotation-last');
+                            element.dataset.isLast = 'true';
+                        }
+                        
                         Storage.addAnnotation(bookId, {
                             id: annotationId,
+                            groupId: groupId,
                             type: type,
                             color: newColor,
                             chapterIndex: reader.currentChapterIndex,
                             text: element.textContent,
+                            isLast: index === annotatedElements.length - 1,
+                            elementCount: annotatedElements.length,
                             serializedRange: this.serializeRange(this.selectedRange, element.parentElement)
                         });
                     });
@@ -332,20 +342,30 @@ const AnnotationManager = {
     
     removeSelectedAnnotation() {
         if (this.selectedAnnotation) {
+            const groupId = this.selectedAnnotation.dataset.groupId;
             const annotationId = this.selectedAnnotation.dataset.annotationId;
             const bookId = this.selectedAnnotation.dataset.bookId;
             
-            const parent = this.selectedAnnotation.parentNode;
-            const textNode = document.createTextNode(this.selectedAnnotation.textContent);
-            parent.replaceChild(textNode, this.selectedAnnotation);
-            
-            if (bookId && annotationId) {
-                Storage.removeAnnotation(bookId, annotationId);
+            let allElements;
+            if (groupId) {
+                allElements = document.querySelectorAll(`span[data-group-id="${groupId}"]`);
+            } else {
+                allElements = [this.selectedAnnotation];
             }
             
-            if (parent) {
-                parent.normalize();
-            }
+            allElements.forEach(element => {
+                const parent = element.parentNode;
+                const textNode = document.createTextNode(element.textContent);
+                parent.replaceChild(textNode, element);
+                if (parent) {
+                    parent.normalize();
+                }
+                
+                const elementAnnotationId = element.dataset.annotationId;
+                if (bookId && elementAnnotationId) {
+                    Storage.removeAnnotation(bookId, elementAnnotationId);
+                }
+            });
             
             this.hideToolbar();
         }
@@ -384,24 +404,39 @@ const AnnotationManager = {
         const readerContent = document.getElementById(`reader-content-${readerId}`);
         if (!readerContent) return;
         
+        const processedIds = new Set();
+        
         chapterAnnotations.forEach(annotation => {
-            if (annotation.text) {
+            if (annotation.text && !processedIds.has(annotation.id)) {
                 const spans = readerContent.querySelectorAll('span');
                 spans.forEach(span => {
                     if (span.textContent === annotation.text && !span.dataset.annotationId) {
                         span.dataset.annotationId = annotation.id;
                         span.dataset.bookId = bookId;
                         span.dataset.type = annotation.type;
+                        
+                        if (annotation.groupId) {
+                            span.dataset.groupId = annotation.groupId;
+                        }
+                        
                         if (annotation.color) {
                             span.dataset.color = annotation.color;
                             span.style.color = annotation.color;
                         }
+                        
                         span.className = `annotation-${annotation.type}`;
+                        
+                        if (annotation.isLast) {
+                            span.classList.add('annotation-last');
+                            span.dataset.isLast = 'true';
+                        }
                         
                         span.addEventListener('click', (e) => {
                             e.stopPropagation();
                             this.selectAnnotation(span);
                         });
+                        
+                        processedIds.add(annotation.id);
                     }
                 });
             }

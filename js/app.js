@@ -777,6 +777,174 @@ const App = {
                 this.hideBookmarkDetailModal();
             });
         }
+
+        const btnCloseBookDetail = document.getElementById('btn-close-book-detail');
+        if (btnCloseBookDetail) {
+            btnCloseBookDetail.addEventListener('click', () => {
+                this.hideBookDetailModal();
+            });
+        }
+    },
+    
+    currentDetailBookId: null,
+    
+    showBookDetail(bookId) {
+        const book = Storage.getBook(bookId);
+        if (!book) return;
+
+        this.currentDetailBookId = bookId;
+
+        const modalTitle = document.getElementById('book-detail-title');
+        if (modalTitle) {
+            modalTitle.textContent = `📖 ${book.title}`;
+        }
+
+        document.getElementById('book-detail-name').textContent = book.title || '-';
+        document.getElementById('book-detail-author').textContent = book.author || '-';
+        document.getElementById('book-detail-type').textContent = book.fileType || '-';
+        document.getElementById('book-detail-added').textContent = book.addedAt ? this.formatDateTime(book.addedAt) : '-';
+        document.getElementById('book-detail-last-read').textContent = book.lastReadAt ? this.formatDateTime(book.lastReadAt) : '从未打开';
+        document.getElementById('book-detail-progress').textContent = `${(book.progress || 0).toFixed(1)}%`;
+
+        const totalReadingTime = Storage.getReadingTime(bookId);
+        document.getElementById('book-detail-total-time').textContent = this.formatTime(totalReadingTime);
+
+        const thoughts = Storage.getThoughtsByBook(bookId);
+        const bookmarks = Storage.getBookmarksByBook(bookId);
+        document.getElementById('book-detail-thought-count').textContent = thoughts.length;
+        document.getElementById('book-detail-bookmark-count').textContent = bookmarks.length;
+
+        const dailyStats = Storage.getAllTimeStats();
+        const bookDailyStats = dailyStats.books[bookId];
+        const readCount = bookDailyStats ? Object.keys(bookDailyStats.daily).length : 0;
+        document.getElementById('book-detail-read-count').textContent = readCount;
+
+        this.loadBookDetailSessions(bookId);
+
+        this.showModal('book-detail-modal');
+    },
+    
+    loadBookDetailSessions(bookId) {
+        const container = document.getElementById('book-detail-sessions');
+        if (!container) return;
+
+        const dailyStats = Storage.getAllTimeStats();
+        const bookDailyStats = dailyStats.books[bookId];
+        const thoughts = Storage.getThoughtsByBook(bookId);
+        const bookmarks = Storage.getBookmarksByBook(bookId);
+
+        if (!bookDailyStats || Object.keys(bookDailyStats.daily).length === 0) {
+            container.innerHTML = '<div class="book-detail-empty">暂无阅读记录</div>';
+            return;
+        }
+
+        const sessionsByDate = {};
+
+        Object.keys(bookDailyStats.daily).forEach(dateKey => {
+            if (!sessionsByDate[dateKey]) {
+                sessionsByDate[dateKey] = {
+                    date: dateKey,
+                    duration: bookDailyStats.daily[dateKey],
+                    thoughts: [],
+                    bookmarks: []
+                };
+            }
+        });
+
+        thoughts.forEach(thought => {
+            const dateKey = this.getDateKeyFromTimestamp(thought.createdAt);
+            if (sessionsByDate[dateKey]) {
+                sessionsByDate[dateKey].thoughts.push(thought);
+            } else {
+                sessionsByDate[dateKey] = {
+                    date: dateKey,
+                    duration: 0,
+                    thoughts: [thought],
+                    bookmarks: []
+                };
+            }
+        });
+
+        bookmarks.forEach(bookmark => {
+            const dateKey = this.getDateKeyFromTimestamp(bookmark.createdAt);
+            if (sessionsByDate[dateKey]) {
+                sessionsByDate[dateKey].bookmarks.push(bookmark);
+            } else {
+                sessionsByDate[dateKey] = {
+                    date: dateKey,
+                    duration: 0,
+                    thoughts: [],
+                    bookmarks: [bookmark]
+                };
+            }
+        });
+
+        const sortedDates = Object.keys(sessionsByDate).sort().reverse();
+
+        let html = '';
+        sortedDates.forEach(dateKey => {
+            const session = sessionsByDate[dateKey];
+            const date = this.formatDate(dateKey);
+            
+            html += `
+                <div class="book-detail-session-item">
+                    <div class="book-detail-session-header">
+                        <span class="book-detail-session-time">${date}</span>
+                        <span class="book-detail-session-duration">⏱️ ${this.formatShortTime(session.duration)}</span>
+                    </div>
+                    <div class="book-detail-session-stats">
+                        <div class="book-detail-session-stat">
+                            <span class="book-detail-session-stat-icon">💭</span>
+                            <span class="book-detail-session-stat-value">${session.thoughts.length} 个想法</span>
+                        </div>
+                        <div class="book-detail-session-stat">
+                            <span class="book-detail-session-stat-icon">🔖</span>
+                            <span class="book-detail-session-stat-value">${session.bookmarks.length} 个书签</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    },
+    
+    getDateKeyFromTimestamp(timestamp) {
+        const date = new Date(timestamp);
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    },
+    
+    formatDate(dateKey) {
+        const parts = dateKey.split('-');
+        return `${parts[0]}年${parseInt(parts[1])}月${parseInt(parts[2])}日`;
+    },
+    
+    formatDateTime(timestamp) {
+        const date = new Date(timestamp);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hour = String(date.getHours()).padStart(2, '0');
+        const minute = String(date.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day} ${hour}:${minute}`;
+    },
+    
+    formatTime(seconds) {
+        if (seconds < 60) return `${seconds}秒`;
+        if (seconds < 3600) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}分${secs}秒`;
+        }
+        const hours = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return `${hours}小时${mins}分${secs}秒`;
+    },
+    
+    hideBookDetailModal() {
+        this.currentDetailBookId = null;
+        this.hideAllModals();
     },
     
     setFilter(filter) {
@@ -1066,11 +1234,12 @@ const App = {
                         </div>
                     </div>
                     <div class="book-card-actions">
-                        <button class="btn-icon" onclick="App.openBook('${book.id}')" title="打开">📖 打开</button>
-                        <button class="btn-icon" onclick="App.openReviewModal('${book.id}')" title="点评">⭐ 点评</button>
-                        <button class="btn-icon" onclick="App.renameBook('${book.id}')" title="重命名">✏️ 重命名</button>
-                        <button class="btn-icon" onclick="App.moveBook('${book.id}')" title="移动">📁 移动</button>
-                        <button class="btn-icon" onclick="App.deleteBook('${book.id}')" title="删除">🗑️ 删除</button>
+                        <button class="btn-icon book-action-btn" onclick="App.openBook('${book.id}')" title="打开书籍">📖</button>
+                        <button class="btn-icon book-action-btn" onclick="App.openReviewModal('${book.id}')" title="添加点评">⭐</button>
+                        <button class="btn-icon book-action-btn" onclick="App.showBookDetail('${book.id}')" title="查看详情">📊</button>
+                        <button class="btn-icon book-action-btn" onclick="App.renameBook('${book.id}')" title="重命名">✏️</button>
+                        <button class="btn-icon book-action-btn" onclick="App.moveBook('${book.id}')" title="移动书籍">📁</button>
+                        <button class="btn-icon book-action-btn" onclick="App.deleteBook('${book.id}')" title="删除书籍">🗑️</button>
                     </div>
                 </div>
             `;
