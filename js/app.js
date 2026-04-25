@@ -2701,7 +2701,21 @@ const App = {
         if (!this.currentBookmarkDetail) return;
 
         if (confirm('确定要删除这个书签吗？')) {
-            Storage.removeBookmark(this.currentBookmarkDetail.bookId, this.currentBookmarkDetail.id);
+            const bookmarkId = this.currentBookmarkDetail.id;
+            const bookId = this.currentBookmarkDetail.bookId;
+            
+            const allElements = document.querySelectorAll(`span[data-bookmark-id="${bookmarkId}"]`);
+            
+            allElements.forEach(element => {
+                const parent = element.parentNode;
+                const textNode = document.createTextNode(element.textContent);
+                parent.replaceChild(textNode, element);
+                if (parent) {
+                    parent.normalize();
+                }
+            });
+            
+            Storage.removeBookmark(bookId, bookmarkId);
             this.hideBookmarkDetailModal();
             this.loadBookmarks();
         }

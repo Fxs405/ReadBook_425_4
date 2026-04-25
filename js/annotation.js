@@ -344,6 +344,8 @@ const AnnotationManager = {
         if (this.selectedAnnotation) {
             const groupId = this.selectedAnnotation.dataset.groupId;
             const annotationId = this.selectedAnnotation.dataset.annotationId;
+            const bookmarkId = this.selectedAnnotation.dataset.bookmarkId;
+            const type = this.selectedAnnotation.dataset.type;
             const bookId = this.selectedAnnotation.dataset.bookId;
             
             let allElements;
@@ -362,10 +364,20 @@ const AnnotationManager = {
                 }
                 
                 const elementAnnotationId = element.dataset.annotationId;
-                if (bookId && elementAnnotationId) {
-                    Storage.removeAnnotation(bookId, elementAnnotationId);
+                const elementBookmarkId = element.dataset.bookmarkId;
+                
+                if (bookId) {
+                    if (elementBookmarkId) {
+                        Storage.removeBookmark(bookId, elementBookmarkId);
+                    } else if (elementAnnotationId) {
+                        Storage.removeAnnotation(bookId, elementAnnotationId);
+                    }
                 }
             });
+            
+            if (type === 'bookmark' && typeof App !== 'undefined' && App.loadBookmarks) {
+                App.loadBookmarks();
+            }
             
             this.hideToolbar();
         }
@@ -841,10 +853,16 @@ const AnnotationManager = {
             const annotatedElements = this.wrapRangeWithAnnotation(this.savedBookmarkRange, 'bookmark', null);
 
             if (annotatedElements.length > 0) {
-                annotatedElements.forEach(element => {
+                annotatedElements.forEach((element, index) => {
                     element.dataset.bookmarkId = bookmark.id;
                     element.dataset.bookId = bookmark.bookId;
                     element.dataset.type = 'bookmark';
+                    element.dataset.groupId = bookmark.id;
+
+                    if (index === annotatedElements.length - 1) {
+                        element.classList.add('annotation-last');
+                        element.dataset.isLast = 'true';
+                    }
 
                     this.addBookmarkTooltip(element, bookmark.note);
 
@@ -926,10 +944,16 @@ const AnnotationManager = {
                         const annotatedElements = this.wrapRangeWithAnnotation(range, 'bookmark', null);
 
                         if (annotatedElements.length > 0) {
-                            annotatedElements.forEach(element => {
+                            annotatedElements.forEach((element, elIndex) => {
                                 element.dataset.bookmarkId = bookmark.id;
                                 element.dataset.bookId = bookId;
                                 element.dataset.type = 'bookmark';
+                                element.dataset.groupId = bookmark.id;
+
+                                if (elIndex === annotatedElements.length - 1) {
+                                    element.classList.add('annotation-last');
+                                    element.dataset.isLast = 'true';
+                                }
 
                                 this.addBookmarkTooltip(element, bookmark.note);
 
